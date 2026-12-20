@@ -9,9 +9,26 @@
 <br/>
 
 <div align="center">
-  <img src="https://skillicons.dev/icons?i=kotlin,cpp,python,java,godot,androidstudio,qt,git,bash,idea,linux,debian,windows&theme=dark&perline=7" alt="Tech Stack Icons" />
-  <br/><br/>
-  <img src="https://raw.githubusercontent.com/CachyOS/CachyOS-icons/master/Colored/CachyOS.svg" height="44" width="44" alt="CachyOS" />
+  <table>
+    <tr>
+      <th align="left"><code>languages/</code></th>
+      <td align="left">
+        <img src="https://skillicons.dev/icons?i=kotlin,cpp,python,java,godot&theme=dark" height="48" alt="Languages" />
+      </td>
+    </tr>
+    <tr>
+      <th align="left"><code>tools/</code></th>
+      <td align="left">
+        <img src="https://skillicons.dev/icons?i=androidstudio,qt,idea,git,bash&theme=dark" height="48" alt="Frameworks and Tools" />
+      </td>
+    </tr>
+    <tr>
+      <th align="left"><code>os/</code></th>
+      <td align="left">
+        <img src="https://skillicons.dev/icons?i=linux,debian,windows&theme=dark" height="48" alt="Operating Systems" />&nbsp;<img src="https://raw.githubusercontent.com/CachyOS/CachyOS-icons/master/Colored/CachyOS.svg" height="48" width="48" alt="CachyOS" />
+      </td>
+    </tr>
+  </table>
 </div>
 
 <br/>
