@@ -1,12 +1,18 @@
 import html
 import json
 import os
+import re
 import urllib.request
 from collections import Counter
 from pathlib import Path
 
 USER = os.environ.get("GH_USER", "emrullah-enis-ctnky")
 TOKEN = os.environ.get("GH_TOKEN", "")
+
+GPLAY_APPS = {
+    "icon-lexiona.png": "com.emrullaheniscetinkaya.englishsentenceapp",
+    "icon-cvcraft.png": "com.emrullaheniscetinkaya.cvgenerator",
+}
 
 
 def req_json(url: str, payload: dict | None = None):
@@ -25,6 +31,55 @@ def req_json(url: str, payload: dict | None = None):
     )
     with urllib.request.urlopen(request, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_gplay_icon(app_id: str, dest: Path) -> bool:
+    page_url = f"https://play.google.com/store/apps/details?id={app_id}&hl=en"
+    browser_headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    try:
+        req = urllib.request.Request(page_url, headers=browser_headers)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page_html = resp.read().decode("utf-8", errors="ignore")
+
+        match = re.search(
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            page_html,
+        ) or re.search(
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            page_html,
+        )
+        if not match:
+            print(f"[WARN] og:image not found for {app_id}")
+            return False
+
+        icon_url = html.unescape(match.group(1))
+        if "play-lh.googleusercontent.com" not in icon_url:
+            print(f"[WARN] Unexpected icon host for {app_id}: {icon_url}")
+            return False
+
+        img_req = urllib.request.Request(
+            icon_url,
+            headers={**browser_headers, "Accept": "image/png,image/jpeg;q=0.9,*/*;q=0.8"},
+        )
+        with urllib.request.urlopen(img_req, timeout=20) as img_resp:
+            img_bytes = img_resp.read()
+
+        if len(img_bytes) < 500:
+            print(f"[WARN] Downloaded icon too small for {app_id}")
+            return False
+
+        dest.write_bytes(img_bytes)
+        print(f"[OK] Saved {dest}")
+        return True
+    except Exception as exc:
+        print(f"[WARN] Failed to fetch Google Play icon for {app_id}: {exc}")
+        return False
 
 
 def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_cmd: str = "") -> str:
@@ -142,6 +197,13 @@ def helmet_svg() -> str:
 
 
 def main():
+    out = Path("assets")
+    out.mkdir(exist_ok=True)
+
+    # Google Play app icons
+    for filename, app_id in GPLAY_APPS.items():
+        fetch_gplay_icon(app_id, out / filename)
+
     user = req_json(f"https://api.github.com/users/{USER}")
     repos = req_json(f"https://api.github.com/users/{USER}/repos?per_page=100&sort=pushed")
     repo_list = repos if isinstance(repos, list) else []
@@ -176,8 +238,8 @@ def main():
     neo_rows = [
         ("Name",      "Emrullah Enis Çetinkaya"),
         ("Education", "Computer Engineering @ Turkish-German University (TAÜ)"),
-        ("OS",        "CachyOS & Debian (KDE / GNOME)"),
-        ("Shell",     "fish · bash"),
+        ("OS",        "CachyOS · Debian · Windows"),
+        ("Shell",     "fish · bash (KDE / GNOME)"),
         ("Org",       "Founder & Leader @ Software-Guardians"),
         ("YouTube",   "Content Creator @ Teknoloji Muhafızı"),
         ("GitHub",    f"{public_repos} public repos · ★ {stars} · {followers} followers"),
@@ -211,11 +273,11 @@ def main():
         ("EDUCATION", "Computer Engineering student at Turkish-German University (TAÜ)", "k2"),
         ("ANDROID  ", "Modern Android apps utilizing Kotlin, ViewBinding, MVVM & Hilt", "ok"),
         ("LEXIONA  ", "Creator of Lexiona — AI-driven English learning app (Google Play)", "k"),
-        ("CVCRAFT  ", "Creator of CVCraft — CV & resume builder app (Google Play)", "k"),
+        ("CVCRAFT  ", "Creator of CVCraft — AI-powered CV & resume builder (Google Play)", "k"),
         ("BACKEND  ", "Backend architectures & automations, including n8n Telegram bots", "warn"),
         ("GAMEDEV  ", "Game Developer crafting experiences with Godot Engine (GDScript)", "k3"),
         ("NATIVE   ", "Experienced in C++ and Qt Framework desktop/native development", "red"),
-        ("LINUX    ", "Linux enthusiast on CachyOS & Debian with KDE/GNOME & Fish shell", "k"),
+        ("OS / ENV ", "CachyOS & Debian (KDE/GNOME, Fish) + Windows dual-boot", "k"),
         ("COMMUNITY", "Founder @ Software-Guardians · YouTube Creator @ Teknoloji Muhafızı", "k2"),
     ]
     about_body = '<g transform="translate(24, 102)">' + "".join(
@@ -264,8 +326,6 @@ def main():
         arsenal_body,
     )
 
-    out = Path("assets")
-    out.mkdir(exist_ok=True)
     (out / "term-neofetch.svg").write_text(neo_svg, encoding="utf-8")
     (out / "term-about.svg").write_text(about_svg, encoding="utf-8")
     (out / "term-arsenal.svg").write_text(arsenal_svg, encoding="utf-8")
