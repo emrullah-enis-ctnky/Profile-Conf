@@ -30,7 +30,6 @@ def req_json(url: str, payload: dict | None = None):
 def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_cmd: str = "") -> str:
     esc_title = html.escape(title)
     esc_cmd = html.escape(cmd)
-    footer = ""
     if footer_cmd:
         footer = (
             f'<text class="mono" x="24" y="{height - 20}">'
@@ -115,27 +114,21 @@ def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_
 
 def helmet_svg() -> str:
     return """<g transform="translate(34, 96)">
-  <!-- Circular dark-blue backdrop matching profile avatar -->
   <circle cx="104" cy="108" r="96" fill="url(#avatarBg)" stroke="#2b4257" stroke-width="2"/>
 
-  <!-- Side earcaps -->
   <rect x="36" y="84" width="12" height="58" rx="3" fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.2"/>
   <rect x="160" y="84" width="12" height="58" rx="3" fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.2"/>
   <rect x="41" y="138" width="6" height="24" rx="2" fill="#475569"/>
   <rect x="161" y="138" width="6" height="24" rx="2" fill="#475569"/>
 
-  <!-- Main helmet dome & jaw -->
   <path d="M46 96 C46 44, 72 26, 104 26 C136 26, 162 44, 162 96 L158 164 C157 174, 149 180, 138 182 L117 185 L114 114 L94 114 L91 185 L70 182 C59 180, 51 174, 50 164 Z"
         fill="url(#beskar)" stroke="#0f172a" stroke-width="1.8"/>
 
-  <!-- Brow rim -->
   <path d="M42 84 L166 84 L164 97 L44 97 Z" fill="url(#beskar)" stroke="#0f172a" stroke-width="1.4"/>
 
-  <!-- Center crest / ridge -->
   <path d="M94 22 C94 18, 114 18, 114 22 L113 84 C113 88, 95 88, 95 84 Z"
         fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.4"/>
 
-  <!-- Sculpted cheek recesses -->
   <path d="M51 112 C69 124, 83 148, 90 184 L70 182 C58 179, 51 172, 50 162 Z"
         fill="url(#cheekL)" opacity="0.88" stroke="#1e293b" stroke-width="1"/>
   <path d="M157 112 C139 124, 125 148, 118 184 L138 182 C150 179, 157 172, 158 162 Z"
@@ -143,7 +136,6 @@ def helmet_svg() -> str:
   <path d="M52 112 C66 130, 77 152, 84 183" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.65"/>
   <path d="M156 112 C142 130, 131 152, 124 183" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.65"/>
 
-  <!-- Iconic T-Visor -->
   <path d="M46 97 L162 97 L157 110 C140 113, 124 114, 117 116 L114 185 L94 185 L91 116 C84 114, 68 113, 51 110 Z"
         fill="url(#visorShine)" stroke="#0f172a" stroke-width="1.4"/>
 </g>"""
@@ -157,7 +149,7 @@ def main():
     public_repos = user.get("public_repos", len(repo_list))
     followers = user.get("followers", 0)
     stars = sum(r.get("stargazers_count", 0) for r in repo_list)
-    last_repo = (repo_list[0]["name"][:24] if repo_list else "n/a")
+    last_repo = repo_list[0]["name"][:24] if repo_list else "n/a"
 
     lang_counts = Counter(
         r["language"] for r in repo_list if r.get("language") and not r.get("fork")
@@ -182,14 +174,14 @@ def main():
 
     # 1) NEOFETCH TERMINAL
     neo_rows = [
-        ("Name",       "Emrullah Enis Çetinkaya"),
-        ("Education",  "Computer Engineering @ Turkish-German University (TAÜ)"),
-        ("OS",         "CachyOS & Debian (KDE / GNOME)"),
-        ("Shell",      "fish · bash"),
-        ("Org",        "Founder & Leader @ Software-Guardians"),
-        ("YouTube",    "Content Creator @ Teknoloji Muhafızı"),
-        ("GitHub",     f"{public_repos} public repos · ★ {stars} · {followers} followers"),
-        ("Activity",   f"{contribs} contributions (1y) · latest: {last_repo}"),
+        ("Name",      "Emrullah Enis Çetinkaya"),
+        ("Education", "Computer Engineering @ Turkish-German University (TAÜ)"),
+        ("OS",        "CachyOS & Debian (KDE / GNOME)"),
+        ("Shell",     "fish · bash"),
+        ("Org",       "Founder & Leader @ Software-Guardians"),
+        ("YouTube",   "Content Creator @ Teknoloji Muhafızı"),
+        ("GitHub",    f"{public_repos} public repos · ★ {stars} · {followers} followers"),
+        ("Activity",  f"{contribs} contributions (1y) · latest: {last_repo}"),
     ]
     neo_body = (
         helmet_svg()
@@ -218,7 +210,8 @@ def main():
     about_lines = [
         ("EDUCATION", "Computer Engineering student at Turkish-German University (TAÜ)", "k2"),
         ("ANDROID  ", "Modern Android apps utilizing Kotlin, ViewBinding, MVVM & Hilt", "ok"),
-        ("LEXIONA  ", "Creator of Lexiona — AI-driven English learning mobile app", "k"),
+        ("LEXIONA  ", "Creator of Lexiona — AI-driven English learning app (Google Play)", "k"),
+        ("CVCRAFT  ", "Creator of CVCraft — CV & resume builder app (Google Play)", "k"),
         ("BACKEND  ", "Backend architectures & automations, including n8n Telegram bots", "warn"),
         ("GAMEDEV  ", "Game Developer crafting experiences with Godot Engine (GDScript)", "k3"),
         ("NATIVE   ", "Experienced in C++ and Qt Framework desktop/native development", "red"),
@@ -233,7 +226,7 @@ def main():
     ) + "</g>"
     about_svg = term_frame(
         960,
-        355,
+        385,
         "enis@cachyos: ~/profile — cat",
         "cat ~/about.md",
         about_body,
@@ -242,22 +235,22 @@ def main():
 
     # 3) TECH ARSENAL TREE TERMINAL
     tree_rows = [
-        ('<tspan class="k2">~/tech-arsenal</tspan>',),
-        ('<tspan class="tree">├── </tspan><tspan class="k">languages/</tspan>',),
-        ('<tspan class="tree">│   ├── </tspan><tspan class="bold">Kotlin</tspan><tspan class="dim">      MVVM &amp; Hilt Architecture</tspan>',),
-        ('<tspan class="tree">│   ├── </tspan><tspan class="bold">C++</tspan><tspan class="dim">         High-Performance Applications</tspan>',),
-        ('<tspan class="tree">│   ├── </tspan><tspan class="bold">Python</tspan><tspan class="dim">      AI &amp; n8n Automation</tspan>',),
-        ('<tspan class="tree">│   ├── </tspan><tspan class="bold">Java</tspan><tspan class="dim">        Enterprise Solutions</tspan>',),
-        ('<tspan class="tree">│   └── </tspan><tspan class="bold">GDScript</tspan><tspan class="dim">    Godot Engine Game Development</tspan>',),
-        ('<tspan class="tree">├── </tspan><tspan class="k">frameworks-and-tools/</tspan>',),
-        ('<tspan class="tree">│   └── </tspan><tspan>Android Studio · Qt Framework · IntelliJ IDEA · Git · Bash</tspan>',),
-        ('<tspan class="tree">└── </tspan><tspan class="k">operating-systems/</tspan>',),
-        ('<tspan class="tree">    └── </tspan><tspan>CachyOS · Debian · Linux (KDE/GNOME, Fish) · Windows</tspan>',),
+        '<tspan class="k2">~/tech-arsenal</tspan>',
+        '<tspan class="tree">├── </tspan><tspan class="k">languages/</tspan>',
+        '<tspan class="tree">│   ├── </tspan><tspan class="bold">Kotlin</tspan><tspan class="dim">      MVVM &amp; Hilt Architecture</tspan>',
+        '<tspan class="tree">│   ├── </tspan><tspan class="bold">C++</tspan><tspan class="dim">         High-Performance Applications</tspan>',
+        '<tspan class="tree">│   ├── </tspan><tspan class="bold">Python</tspan><tspan class="dim">      AI &amp; n8n Automation</tspan>',
+        '<tspan class="tree">│   ├── </tspan><tspan class="bold">Java</tspan><tspan class="dim">        Enterprise Solutions</tspan>',
+        '<tspan class="tree">│   └── </tspan><tspan class="bold">GDScript</tspan><tspan class="dim">    Godot Engine Game Development</tspan>',
+        '<tspan class="tree">├── </tspan><tspan class="k">frameworks-and-tools/</tspan>',
+        '<tspan class="tree">│   └── </tspan><tspan>Android Studio · Qt Framework · IntelliJ IDEA · Git · Bash</tspan>',
+        '<tspan class="tree">└── </tspan><tspan class="k">operating-systems/</tspan>',
+        '<tspan class="tree">    └── </tspan><tspan>CachyOS · Debian · Linux (KDE/GNOME, Fish) · Windows</tspan>',
     ]
     arsenal_body = (
         '<g transform="translate(24, 100)">'
         + "".join(
-            f'<text class="mono" y="{i * 24}" xml:space="preserve">{row[0]}</text>'
+            f'<text class="mono" y="{i * 24}" xml:space="preserve">{row}</text>'
             for i, row in enumerate(tree_rows)
         )
         + f'<text class="mono dim" y="286">3 directories · GitHub top languages: {html.escape(top_langs)}</text>'
