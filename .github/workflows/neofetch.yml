@@ -27,7 +27,7 @@ jobs:
       - name: Generate terminals
         env:
           GH_USER: ${{ github.repository_owner }}
-          GH_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/make_terminals.py
 
       - name: Commit SVGs
