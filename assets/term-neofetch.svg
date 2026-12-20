@@ -1,11 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 365" width="100%" role="img" aria-label="enis@cachyos — neofetch">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 355" width="100%" role="img" aria-label="enis@cachyos — neofetch">
+  <defs>
+    <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#cbd5e1"/>
+      <stop offset="50%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <radialGradient id="helmAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
   <style>
     .win { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
     .bar { fill: #161b22; }
     .title { fill: #8b949e; font: 500 13px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .mono { font: 400 13.5px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
     .bold { font: 700 13.5px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
-    .ascii { font: 600 12px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00e5a3; }
     .k { fill: #00e5a3; font-weight: 700; }
     .k2 { fill: #58a6ff; font-weight: 700; }
     .k3 { fill: #d2a8ff; font-weight: 700; }
@@ -15,24 +25,27 @@
     .cur { fill: #e6edf3; animation: b 1.1s steps(1) infinite; }
     @keyframes b { 50% { opacity: 0; } }
   </style>
-  <rect class="win" x="1" y="1" width="958" height="363" rx="10"/>
+  <rect class="win" x="1" y="1" width="958" height="353" rx="10"/>
   <path class="bar" d="M11 1H949A10 10 0 0 1 959 11V36H1V11A10 10 0 0 1 11 1Z"/>
   <circle cx="24" cy="19" r="6" fill="#ff5f56"/><circle cx="44" cy="19" r="6" fill="#ffbd2e"/><circle cx="64" cy="19" r="6" fill="#27c93f"/>
   <text class="title" x="480" y="23" text-anchor="middle">enis@cachyos — neofetch</text>
   <text class="mono" x="24" y="66"><tspan fill="#58a6ff">~</tspan><tspan fill="#d2a8ff"> ❯ </tspan><tspan class="bold">neofetch</tspan></text>
-  <text class="ascii" x="28" y="108" xml:space="preserve">  █████████████████████</text>
-<text class="ascii" x="28" y="124" xml:space="preserve">██░░░░░░░░░░░░░░░░░░░██</text>
-<text class="ascii" x="28" y="140" xml:space="preserve">██░░  █████████████  ░░██</text>
-<text class="ascii" x="28" y="156" xml:space="preserve">██░░  ██         ██  ░░██</text>
-<text class="ascii" x="28" y="172" xml:space="preserve">██░░  ██         ░░  ░░██</text>
-<text class="ascii" x="28" y="188" xml:space="preserve">██░░  ██             ░░██</text>
-<text class="ascii" x="28" y="204" xml:space="preserve">██░░  ██     ████    ░░██</text>
-<text class="ascii" x="28" y="220" xml:space="preserve">██░░  ██     ████    ░░██</text>
-<text class="ascii" x="28" y="236" xml:space="preserve">██░░  ██             ░░██</text>
-<text class="ascii" x="28" y="252" xml:space="preserve">██░░  ██         ░░  ░░██</text>
-<text class="ascii" x="28" y="268" xml:space="preserve">██░░  ██         ██  ░░██</text>
-<text class="ascii" x="28" y="284" xml:space="preserve">██░░  █████████████  ░░██</text>
-<text class="ascii" x="28" y="300" xml:space="preserve">██░░░░░░░░░░░░░░░░░░░██</text>
-<text class="ascii" x="28" y="316" xml:space="preserve">  █████████████████████</text><g transform="translate(310, 108)"><text class="bold" y="0"><tspan class="k">emrullah-enis-ctnky</tspan>@github</text><text class="dim mono" y="18">--------------------------------------------------</text><text class="mono" y="44"><tspan class="k">OS: </tspan>CachyOS x86_64 (pacman -Syu yapmaya üşenince bile hızlı)</text><text class="mono" y="72"><tspan class="k">Shell: </tspan>fish + kde/gnome · #1 Linux fanboy</text><text class="mono" y="100"><tspan class="k">Role: </tspan>TAÜ Bilgisayar Müh. · open-source sipahi</text><text class="mono" y="128"><tspan class="k">Mood: </tspan>kahve soğuyana kadar çalışıyor</text><text class="mono" y="156"><tspan class="k">Repos: </tspan>42 public · ★ 56 · 207 takipçi</text><text class="mono" y="184"><tspan class="k">1y Commits: </tspan>959 (streak sormayın, kalp kırılır)</text></g>
-  <text class="mono" x="24" y="345"><tspan fill="#58a6ff">~</tspan><tspan fill="#d2a8ff"> ❯ </tspan><tspan class="dim"># commit düzeni opsiyonel</tspan><tspan class="cur">█</tspan></text>
+  <g transform="translate(36, 98)">
+  <circle cx="105" cy="108" r="98" fill="url(#helmAura)"/>
+  <circle cx="105" cy="108" r="92" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+  <!-- Helmet shell -->
+  <path d="M44 104 C44 54, 70 30, 105 30 C140 30, 166 54, 166 104 L162 162 C161 174, 152 182, 140 184 L122 186 L116 138 L94 138 L88 186 L70 184 C58 182, 49 174, 48 162 Z"
+        fill="#111827" stroke="url(#visorGrad)" stroke-width="3"/>
+  <!-- Center ridge -->
+  <path d="M96 31 L114 31 L111 112 L99 112 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+  <!-- T-visor -->
+  <path d="M47 98 L163 98 L158 116 L118 118 L113 174 L97 174 L92 118 L52 116 Z"
+        fill="#05070a" stroke="#475569" stroke-width="1.4"/>
+  <!-- Cheek bevels -->
+  <path d="M52 122 L88 126 L84 176 L67 173 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <path d="M158 122 L122 126 L126 176 L143 173 Z" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <!-- Subtle specular highlight -->
+  <path d="M62 62 C76 44, 96 38, 104 38" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+</g><g transform="translate(275, 106)"><text class="bold" y="0"><tspan class="k">emrullah-enis-ctnky</tspan>@github</text><text class="dim mono" y="18">--------------------------------------------------</text><text class="mono" y="44"><tspan class="k">OS: </tspan>CachyOS x86_64 (Linux)</text><text class="mono" y="72"><tspan class="k">Shell: </tspan>fish + KDE/GNOME</text><text class="mono" y="100"><tspan class="k">Role: </tspan>Computer Engineering @ TGU</text><text class="mono" y="128"><tspan class="k">Focus: </tspan>Full-Stack Web · Android · Self-Host</text><text class="mono" y="156"><tspan class="k">Repos: </tspan>42 public · ★ 56 · 207 followers</text><text class="mono" y="184"><tspan class="k">Activity: </tspan>960 contributions (1y)</text></g>
+  <text class="mono" x="24" y="335"><tspan fill="#58a6ff">~</tspan><tspan fill="#d2a8ff"> ❯ </tspan><tspan class="dim">uptime --pretty # shipped when ready</tspan><tspan class="cur">█</tspan></text>
 </svg>
