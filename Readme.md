@@ -9,5 +9,5 @@
 <div align="center">
   <a href="https://github.com/Software-Guardians">Software-Guardians</a> ·
   <a href="https://www.linkedin.com/in/emrullah-enis-%C3%A7etinkaya-36b029293">LinkedIn</a> ·
-  <a href="mailto:cetinkayaemrullahenis@gmail.com">Mail</a>
+  <a href="mailto:cetinkayaemrullahenis@gmail.com">Email</a>
 </div>

@@ -3,7 +3,7 @@ name: Update Terminal README
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1" # Haftada 1 (Pazartesi 06:00 UTC)
+    - cron: "0 6 * * 1"
 
 concurrency:
   group: terminal-readme-${{ github.ref }}
@@ -38,5 +38,6 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore: refresh terminal svgs"
           fi
-          git pull --rebase --autostash origin main
+          git fetch origin main
+          git rebase origin/main
           git push origin main
