@@ -1,7 +1,9 @@
+import base64
 import html
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -33,53 +35,77 @@ def req_json(url: str, payload: dict | None = None):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def detect_mime(raw: bytes) -> str:
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/png"
+
+
+def extract_gplay_icon_url(page_html: str) -> str | None:
+    patterns = [
+        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<img[^>]+alt=["\']Icon image["\'][^>]+src=["\']([^"\']+)["\']',
+        r'<img[^>]+src=["\'](https://play-lh\.googleusercontent\.com/[^"\']+)["\'][^>]+alt=["\']Icon image["\']',
+        r'(https://play-lh\.googleusercontent\.com/[A-Za-z0-9_\-]+=s\d+(?:-rw)?)',
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, page_html)
+        if match:
+            candidate = html.unescape(match.group(1))
+            if "googleusercontent.com" in candidate:
+                # WebP yerine temiz PNG/JPEG almak için -rw sonekini kaldır
+                return re.sub(r"-rw$", "", candidate)
+    return None
+
+
 def fetch_gplay_icon(app_id: str, dest: Path) -> bool:
-    page_url = f"https://play.google.com/store/apps/details?id={app_id}&hl=en"
     browser_headers = {
         "User-Agent": (
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         ),
-        "Accept-Language": "en-US,en;q=0.9",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Cookie": "SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiAo_CmBg",
     }
-    try:
-        req = urllib.request.Request(page_url, headers=browser_headers)
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            page_html = resp.read().decode("utf-8", errors="ignore")
 
-        match = re.search(
-            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-            page_html,
-        ) or re.search(
-            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
-            page_html,
-        )
-        if not match:
-            print(f"[WARN] og:image not found for {app_id}")
-            return False
+    for region in ("TR", "US"):
+        page_url = f"https://play.google.com/store/apps/details?id={app_id}&hl=en&gl={region}"
+        try:
+            req = urllib.request.Request(page_url, headers=browser_headers)
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                page_html = resp.read().decode("utf-8", errors="ignore")
 
-        icon_url = html.unescape(match.group(1))
-        if "play-lh.googleusercontent.com" not in icon_url:
-            print(f"[WARN] Unexpected icon host for {app_id}: {icon_url}")
-            return False
+            icon_url = extract_gplay_icon_url(page_html)
+            if not icon_url:
+                print(f"[WARN] Icon URL not found for {app_id} (gl={region})")
+                continue
 
-        img_req = urllib.request.Request(
-            icon_url,
-            headers={**browser_headers, "Accept": "image/png,image/jpeg;q=0.9,*/*;q=0.8"},
-        )
-        with urllib.request.urlopen(img_req, timeout=20) as img_resp:
-            img_bytes = img_resp.read()
+            img_req = urllib.request.Request(
+                icon_url,
+                headers={**browser_headers, "Accept": "image/png,image/jpeg;q=0.9,*/*;q=0.8"},
+            )
+            with urllib.request.urlopen(img_req, timeout=20) as img_resp:
+                img_bytes = img_resp.read()
 
-        if len(img_bytes) < 500:
-            print(f"[WARN] Downloaded icon too small for {app_id}")
-            return False
+            if len(img_bytes) < 500:
+                print(f"[WARN] Downloaded icon too small for {app_id} (gl={region})")
+                continue
 
-        dest.write_bytes(img_bytes)
-        print(f"[OK] Saved {dest}")
-        return True
-    except Exception as exc:
-        print(f"[WARN] Failed to fetch Google Play icon for {app_id}: {exc}")
-        return False
+            dest.write_bytes(img_bytes)
+            print(f"[OK] Saved {dest} from gl={region}")
+            return True
+        except urllib.error.HTTPError as exc:
+            print(f"[WARN] HTTP {exc.code} for {app_id} (gl={region})")
+        except Exception as exc:
+            print(f"[WARN] Failed for {app_id} (gl={region}): {exc}")
+
+    return False
 
 
 def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_cmd: str = "") -> str:
@@ -99,8 +125,11 @@ def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_
             f'<tspan class="cur">█</tspan></text>'
         )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{esc_title}">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{esc_title}">
   <defs>
+    <clipPath id="profileClip">
+      <circle cx="138" cy="224" r="94"/>
+    </clipPath>
     <radialGradient id="avatarBg" cx="50%" cy="45%" r="55%">
       <stop offset="0%" stop-color="#123859"/>
       <stop offset="68%" stop-color="#081a2d"/>
@@ -168,31 +197,41 @@ def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_
 
 
 def helmet_svg() -> str:
-    return """<g transform="translate(34, 96)">
+    return """<g transform="translate(34, 116)">
   <circle cx="104" cy="108" r="96" fill="url(#avatarBg)" stroke="#2b4257" stroke-width="2"/>
-
   <rect x="36" y="84" width="12" height="58" rx="3" fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.2"/>
   <rect x="160" y="84" width="12" height="58" rx="3" fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.2"/>
   <rect x="41" y="138" width="6" height="24" rx="2" fill="#475569"/>
   <rect x="161" y="138" width="6" height="24" rx="2" fill="#475569"/>
-
   <path d="M46 96 C46 44, 72 26, 104 26 C136 26, 162 44, 162 96 L158 164 C157 174, 149 180, 138 182 L117 185 L114 114 L94 114 L91 185 L70 182 C59 180, 51 174, 50 164 Z"
         fill="url(#beskar)" stroke="#0f172a" stroke-width="1.8"/>
-
   <path d="M42 84 L166 84 L164 97 L44 97 Z" fill="url(#beskar)" stroke="#0f172a" stroke-width="1.4"/>
-
   <path d="M94 22 C94 18, 114 18, 114 22 L113 84 C113 88, 95 88, 95 84 Z"
         fill="url(#crestGrad)" stroke="#0f172a" stroke-width="1.4"/>
-
   <path d="M51 112 C69 124, 83 148, 90 184 L70 182 C58 179, 51 172, 50 162 Z"
         fill="url(#cheekL)" opacity="0.88" stroke="#1e293b" stroke-width="1"/>
   <path d="M157 112 C139 124, 125 148, 118 184 L138 182 C150 179, 157 172, 158 162 Z"
         fill="url(#cheekR)" opacity="0.88" stroke="#1e293b" stroke-width="1"/>
-  <path d="M52 112 C66 130, 77 152, 84 183" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.65"/>
-  <path d="M156 112 C142 130, 131 152, 124 183" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.65"/>
-
   <path d="M46 97 L162 97 L157 110 C140 113, 124 114, 117 116 L114 185 L94 185 L91 116 C84 114, 68 113, 51 110 Z"
         fill="url(#visorShine)" stroke="#0f172a" stroke-width="1.4"/>
+</g>"""
+
+
+def profile_avatar_svg(icon_path: Path) -> str:
+    if not icon_path.is_file():
+        print(f"[WARN] {icon_path} not found, falling back to vector helmet.")
+        return helmet_svg()
+
+    raw = icon_path.read_bytes()
+    mime = detect_mime(raw)
+    b64 = base64.b64encode(raw).decode("ascii")
+    data_uri = f"data:{mime};base64,{b64}"
+    print(f"[OK] Embedded {icon_path} ({mime}, {len(raw)} bytes)")
+
+    return f"""<g>
+  <circle cx="138" cy="224" r="97" fill="#081a2d" stroke="#2b4257" stroke-width="2.5"/>
+  <image href="{data_uri}" xlink:href="{data_uri}" x="44" y="130" width="188" height="188" preserveAspectRatio="xMidYMid slice" clip-path="url(#profileClip)"/>
+  <circle cx="138" cy="224" r="94" fill="none" stroke="#30363d" stroke-width="1.5"/>
 </g>"""
 
 
@@ -246,7 +285,7 @@ def main():
         ("Activity",  f"{contribs} contributions (1y) · latest: {last_repo}"),
     ]
     neo_body = (
-        helmet_svg()
+        profile_avatar_svg(out / "profile_icon.png")
         + '<g transform="translate(270, 102)">'
         + f'<text class="bold" y="0"><tspan class="k">{html.escape(USER)}</tspan>@cachyos</text>'
         + '<text class="dim mono" y="18">----------------------------------------------------------</text>'

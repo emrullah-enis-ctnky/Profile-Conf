@@ -3,7 +3,7 @@ name: Update Terminal README
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * 1" # Weekly (Monday 06:00 UTC)
+    - cron: "0 3 * * *" # Daily at 03:00 UTC (06:00 TRT)
 
 concurrency:
   group: terminal-readme-${{ github.ref }}
