@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 365" width="100%" role="img" aria-label="enis@cachyos — neofetch">
+  <style>
+    .win { fill: #0d1117; stroke: #30363d; stroke-width: 1.5; }
+    .bar { fill: #161b22; }
+    .title { fill: #8b949e; font: 500 13px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .mono { font: 400 13.5px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
+    .bold { font: 700 13.5px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
+    .ascii { font: 600 12px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #00e5a3; }
+    .k { fill: #00e5a3; font-weight: 700; }
+    .k2 { fill: #58a6ff; font-weight: 700; }
+    .k3 { fill: #d2a8ff; font-weight: 700; }
+    .dim { fill: #8b949e; }
+    .ok { fill: #3fb950; }
+    .warn { fill: #d29922; }
+    .cur { fill: #e6edf3; animation: b 1.1s steps(1) infinite; }
+    @keyframes b { 50% { opacity: 0; } }
+  </style>
+  <rect class="win" x="1" y="1" width="958" height="363" rx="10"/>
+  <path class="bar" d="M11 1H949A10 10 0 0 1 959 11V36H1V11A10 10 0 0 1 11 1Z"/>
+  <circle cx="24" cy="19" r="6" fill="#ff5f56"/><circle cx="44" cy="19" r="6" fill="#ffbd2e"/><circle cx="64" cy="19" r="6" fill="#27c93f"/>
+  <text class="title" x="480" y="23" text-anchor="middle">enis@cachyos — neofetch</text>
+  <text class="mono" x="24" y="66"><tspan fill="#58a6ff">~</tspan><tspan fill="#d2a8ff"> ❯ </tspan><tspan class="bold">neofetch</tspan></text>
+  <text class="ascii" x="28" y="108" xml:space="preserve">  █████████████████████</text>
+<text class="ascii" x="28" y="124" xml:space="preserve">██░░░░░░░░░░░░░░░░░░░██</text>
+<text class="ascii" x="28" y="140" xml:space="preserve">██░░  █████████████  ░░██</text>
+<text class="ascii" x="28" y="156" xml:space="preserve">██░░  ██         ██  ░░██</text>
+<text class="ascii" x="28" y="172" xml:space="preserve">██░░  ██         ░░  ░░██</text>
+<text class="ascii" x="28" y="188" xml:space="preserve">██░░  ██             ░░██</text>
+<text class="ascii" x="28" y="204" xml:space="preserve">██░░  ██     ████    ░░██</text>
+<text class="ascii" x="28" y="220" xml:space="preserve">██░░  ██     ████    ░░██</text>
+<text class="ascii" x="28" y="236" xml:space="preserve">██░░  ██             ░░██</text>
+<text class="ascii" x="28" y="252" xml:space="preserve">██░░  ██         ░░  ░░██</text>
+<text class="ascii" x="28" y="268" xml:space="preserve">██░░  ██         ██  ░░██</text>
+<text class="ascii" x="28" y="284" xml:space="preserve">██░░  █████████████  ░░██</text>
+<text class="ascii" x="28" y="300" xml:space="preserve">██░░░░░░░░░░░░░░░░░░░██</text>
+<text class="ascii" x="28" y="316" xml:space="preserve">  █████████████████████</text><g transform="translate(310, 108)"><text class="bold" y="0"><tspan class="k">emrullah-enis-ctnky</tspan>@github</text><text class="dim mono" y="18">--------------------------------------------------</text><text class="mono" y="44"><tspan class="k">OS: </tspan>CachyOS x86_64 (pacman -Syu yapmaya üşenince bile hızlı)</text><text class="mono" y="72"><tspan class="k">Shell: </tspan>fish + kde/gnome · #1 Linux fanboy</text><text class="mono" y="100"><tspan class="k">Role: </tspan>TAÜ Bilgisayar Müh. · open-source sipahi</text><text class="mono" y="128"><tspan class="k">Mood: </tspan>kahve soğuyana kadar çalışıyor</text><text class="mono" y="156"><tspan class="k">Repos: </tspan>42 public · ★ 56 · 207 takipçi</text><text class="mono" y="184"><tspan class="k">1y Commits: </tspan>959 (streak sormayın, kalp kırılır)</text></g>
+  <text class="mono" x="24" y="345"><tspan fill="#58a6ff">~</tspan><tspan fill="#d2a8ff"> ❯ </tspan><tspan class="dim"># commit düzeni opsiyonel</tspan><tspan class="cur">█</tspan></text>
+</svg>
