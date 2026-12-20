@@ -2,19 +2,12 @@ import base64
 import html
 import json
 import os
-import re
-import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
 
 USER = os.environ.get("GH_USER", "emrullah-enis-ctnky")
 TOKEN = os.environ.get("GH_TOKEN", "")
-
-GPLAY_APPS = {
-    "icon-lexiona.png": "com.emrullaheniscetinkaya.englishsentenceapp",
-    "icon-cvcraft.png": "com.emrullaheniscetinkaya.cvgenerator",
-}
 
 
 def req_json(url: str, payload: dict | None = None):
@@ -43,69 +36,6 @@ def detect_mime(raw: bytes) -> str:
     if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
         return "image/webp"
     return "image/png"
-
-
-def extract_gplay_icon_url(page_html: str) -> str | None:
-    patterns = [
-        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
-        r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)["\']',
-        r'<img[^>]+alt=["\']Icon image["\'][^>]+src=["\']([^"\']+)["\']',
-        r'<img[^>]+src=["\'](https://play-lh\.googleusercontent\.com/[^"\']+)["\'][^>]+alt=["\']Icon image["\']',
-        r'(https://play-lh\.googleusercontent\.com/[A-Za-z0-9_\-]+=s\d+(?:-rw)?)',
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, page_html)
-        if match:
-            candidate = html.unescape(match.group(1))
-            if "googleusercontent.com" in candidate:
-                # WebP yerine temiz PNG/JPEG almak için -rw sonekini kaldır
-                return re.sub(r"-rw$", "", candidate)
-    return None
-
-
-def fetch_gplay_icon(app_id: str, dest: Path) -> bool:
-    browser_headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-        ),
-        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
-        "Cookie": "SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiAo_CmBg",
-    }
-
-    for region in ("TR", "US"):
-        page_url = f"https://play.google.com/store/apps/details?id={app_id}&hl=en&gl={region}"
-        try:
-            req = urllib.request.Request(page_url, headers=browser_headers)
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                page_html = resp.read().decode("utf-8", errors="ignore")
-
-            icon_url = extract_gplay_icon_url(page_html)
-            if not icon_url:
-                print(f"[WARN] Icon URL not found for {app_id} (gl={region})")
-                continue
-
-            img_req = urllib.request.Request(
-                icon_url,
-                headers={**browser_headers, "Accept": "image/png,image/jpeg;q=0.9,*/*;q=0.8"},
-            )
-            with urllib.request.urlopen(img_req, timeout=20) as img_resp:
-                img_bytes = img_resp.read()
-
-            if len(img_bytes) < 500:
-                print(f"[WARN] Downloaded icon too small for {app_id} (gl={region})")
-                continue
-
-            dest.write_bytes(img_bytes)
-            print(f"[OK] Saved {dest} from gl={region}")
-            return True
-        except urllib.error.HTTPError as exc:
-            print(f"[WARN] HTTP {exc.code} for {app_id} (gl={region})")
-        except Exception as exc:
-            print(f"[WARN] Failed for {app_id} (gl={region}): {exc}")
-
-    return False
 
 
 def term_frame(width: int, height: int, title: str, cmd: str, body: str, footer_cmd: str = "") -> str:
@@ -238,10 +168,6 @@ def profile_avatar_svg(icon_path: Path) -> str:
 def main():
     out = Path("assets")
     out.mkdir(exist_ok=True)
-
-    # Google Play app icons
-    for filename, app_id in GPLAY_APPS.items():
-        fetch_gplay_icon(app_id, out / filename)
 
     user = req_json(f"https://api.github.com/users/{USER}")
     repos = req_json(f"https://api.github.com/users/{USER}/repos?per_page=100&sort=pushed")

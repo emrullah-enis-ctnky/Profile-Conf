@@ -24,22 +24,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate terminals and app icons
+      - name: Generate terminals
         env:
           GH_USER: ${{ github.repository_owner }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/make_terminals.py
 
-      - name: Commit assets
+      - name: Commit SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/term-*.svg
-          if ls assets/icon-*.png 1>/dev/null 2>&1; then
-            git add assets/icon-*.png
-          fi
           if ! git diff --staged --quiet; then
-            git commit -m "chore: refresh terminal svgs and app icons"
+            git commit -m "chore: refresh terminal svgs"
             git fetch origin main
             git rebase --autostash origin/main
             git push origin main

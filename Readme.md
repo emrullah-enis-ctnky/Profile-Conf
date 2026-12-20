@@ -39,7 +39,6 @@
   <table width="100%">
     <tr>
       <td align="center" width="50%">
-        <img src="./assets/icon-lexiona.png" width="76" height="76" alt="Lexiona App Icon" />
         <h4>Lexiona</h4>
         <p>AI-driven English language learning mobile application built with modern Android architecture.</p>
         <p>
@@ -52,7 +51,6 @@
         </a>
       </td>
       <td align="center" width="50%">
-        <img src="./assets/icon-cvcraft.png" width="76" height="76" alt="CVCraft App Icon" />
         <h4>CVCraft</h4>
         <p>AI-powered Android application for creating structured, professional CVs and resumes.</p>
         <p>
@@ -85,7 +83,7 @@
       </td>
       <td>
         <b>RobinRunnerGame-Godot</b><br/>
-        <sub>2D runner / platformer game built with Godot Engine.</sub>
+        <sub>3D runner game built with Godot Engine.</sub>
       </td>
       <td align="center">
         <a href="https://github.com/emrullah-enis-ctnky/RobinRunnerGame-Godot">
